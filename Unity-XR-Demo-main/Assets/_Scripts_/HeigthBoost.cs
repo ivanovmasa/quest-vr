@@ -6,7 +6,7 @@ public class HeigthBoost : MonoBehaviour
 {
     [SerializeField] private Transform cameraOffset;
     [Tooltip("Extra height in meters added on top of the player's real height.")]
-    [SerializeField] private float extraHeight = 0.2f;
+    [SerializeField] private float extraHeight = 0.4f;
 
     private IEnumerator Start()
     {
