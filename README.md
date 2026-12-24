@@ -12,6 +12,7 @@ Assets used (all of them are from Unity asset store):
 * [Survival Props Pack 1.0](https://assetstore.unity.com/packages/package/312823) by Anni
 * [Low Poly Sci-Fi RTS pack](https://assetstore.unity.com/packages/3d/props/low-poly-sci-fi-rts-pack-359910) by Small Hearth Studios
 * [Quick Outline](https://assetstore.unity.com/packages/tools/particles-effects/quick-outline-115488) by Chris Nolet
+* [Sci-Fi Tablet Computer](https://assetstore.unity.com/packages/3d/environments/sci-fi/sci-fi-tablet-computer-33216#reviews) by kawetofe
 
 
 
