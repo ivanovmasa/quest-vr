@@ -45,6 +45,8 @@ public class ItemSpawnManager : MonoBehaviour
         foreach (var room in rooms)
             freePoints.AddRange(GetFreePoints(room.locations));
 
+        Debug.Log($"SpawnPipes: {pipes.Length} pipes, {freePoints.Count} free points", this);
+
         Shuffle(freePoints);
 
         if (freePoints.Count < pipes.Length)
@@ -79,6 +81,7 @@ public class ItemSpawnManager : MonoBehaviour
         }
 
         item.transform.SetPositionAndRotation(point.position, point.rotation);
+        Debug.Log($"Placed {item.name} at {point.name} ({point.position})", item);
     }
 
     private void Shuffle(List<Transform> list)
