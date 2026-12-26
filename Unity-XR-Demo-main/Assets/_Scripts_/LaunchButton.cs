@@ -6,9 +6,13 @@ using UnityEngine.XR.Interaction.Toolkit;
 public class LaunchButton : MonoBehaviour
 {
     [Header("Button Animation Settings")]
+    [Tooltip("The part that moves down when pressed (the red cap). Leave empty to move this object.")]
+    [SerializeField] private Transform pressedPart;
     [SerializeField] private float buttonSpeed = 0.1f;
-    [SerializeField] private float moveDistance = 0.0025f;
+    [SerializeField] private float moveDistance = 0.01f;
     [SerializeField] private float buttonPressedTime = 0.1f;
+
+    private Vector3 restPosition;
 
     [Header("Unlocking")]
     [Tooltip("If true, the button does nothing until Unlock() is called (e.g. by the keypad).")]
@@ -36,6 +40,8 @@ public class LaunchButton : MonoBehaviour
     private bool launched;
     private bool moving;
 
+    public UnityEngine.Events.UnityEvent onLaunched;
+
     private void Awake()
     {
         interactable = GetComponent<XRSimpleInteractable>();
@@ -43,6 +49,9 @@ public class LaunchButton : MonoBehaviour
 
         skyMat = new Material(RenderSettings.skybox);
         RenderSettings.skybox = skyMat;
+
+        if (pressedPart == null) pressedPart = transform;
+        restPosition = pressedPart.localPosition;
     }
 
     private void OnEnable()
@@ -76,20 +85,19 @@ public class LaunchButton : MonoBehaviour
     {
         if (launched) return;
         launched = true;
+        onLaunched?.Invoke();
         StartCoroutine(LaunchRoutine());
     }
-
 
     private IEnumerator MoveSmooth()
     {
         moving = true;
 
-        Vector3 releasedPosition = transform.localPosition;
-        Vector3 pressedPosition = releasedPosition + new Vector3(0, -moveDistance, 0);
+        Vector3 pressedPosition = restPosition + new Vector3(0, -moveDistance, 0);
 
-        yield return MoveBetween(releasedPosition, pressedPosition);
+        yield return MoveBetween(restPosition, pressedPosition);
         yield return new WaitForSeconds(buttonPressedTime);
-        yield return MoveBetween(pressedPosition, releasedPosition);
+        yield return MoveBetween(pressedPosition, restPosition);
 
         moving = false;
     }
@@ -100,12 +108,11 @@ public class LaunchButton : MonoBehaviour
         while (elapsedTime < buttonSpeed)
         {
             elapsedTime += Time.deltaTime;
-            transform.localPosition = Vector3.Lerp(from, to, Mathf.Clamp01(elapsedTime / buttonSpeed));
+            pressedPart.localPosition = Vector3.Lerp(from, to, Mathf.Clamp01(elapsedTime / buttonSpeed));
             yield return null;
         }
-        transform.localPosition = to;
+        pressedPart.localPosition = to;
     }
-
 
     private IEnumerator LaunchRoutine()
     {

@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -35,6 +35,8 @@ public class BackpackZone : MonoBehaviour
     private readonly Dictionary<XRBaseControllerInteractor, float> retrieveTimers = new Dictionary<XRBaseControllerInteractor, float>();
 
     private BoxCollider zone;
+    public event Action ContentsChanged;
+    public IReadOnlyList<XRGrabInteractable> StoredItems => storedItems;
 
     public int StoredCount => storedItems.Count;
     private bool IsFull => storedItems.Count >= capacity;
@@ -132,6 +134,7 @@ public class BackpackZone : MonoBehaviour
         }
 
         storedItems.Add(item);
+        ContentsChanged?.Invoke();
         item.gameObject.SetActive(false);
         PlaySound(storeSound);
         SendHaptic(interactor, 0.4f, 0.1f);
@@ -168,6 +171,7 @@ public class BackpackZone : MonoBehaviour
     {
         var item = storedItems[storedItems.Count - 1];
         storedItems.RemoveAt(storedItems.Count - 1);
+        ContentsChanged?.Invoke();
 
         Transform handAttach = hand.attachTransform != null ? hand.attachTransform : hand.transform;
         item.transform.SetPositionAndRotation(handAttach.position, handAttach.rotation);
