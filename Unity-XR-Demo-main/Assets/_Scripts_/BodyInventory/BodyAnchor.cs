@@ -5,7 +5,7 @@ using UnityEngine;
 public class BodyAnchor : MonoBehaviour
 {
     private const string EyeHeightKey = "EyeHeight";
-    private const string LeftHandedKey = "LeftHanded";
+    public bool LeftHanded => SettingsManager.Instance != null && !SettingsManager.Instance.IsRightHanded;
 
     [SerializeField] private Transform head;
     [Tooltip("Used until the player calibrates.")]
@@ -19,13 +19,11 @@ public class BodyAnchor : MonoBehaviour
     private float yaw;
 
     public float EyeHeight { get; private set; }
-    public bool LeftHanded { get; private set; }
 
     private void Awake()
     {
         slots = GetComponentsInChildren<BodySocket>(true);
         EyeHeight = PlayerPrefs.GetFloat(EyeHeightKey, defaultEyeHeight);
-        LeftHanded = PlayerPrefs.GetInt(LeftHandedKey, 0) == 1;
     }
 
     private void Start()
@@ -58,13 +56,6 @@ public class BodyAnchor : MonoBehaviour
     {
         EyeHeight = head.localPosition.y;
         PlayerPrefs.SetFloat(EyeHeightKey, EyeHeight);
-        PlayerPrefs.Save();
-    }
-
-    public void SetLeftHanded(bool leftHanded)
-    {
-        LeftHanded = leftHanded;
-        PlayerPrefs.SetInt(LeftHandedKey, leftHanded ? 1 : 0);
         PlayerPrefs.Save();
     }
 }

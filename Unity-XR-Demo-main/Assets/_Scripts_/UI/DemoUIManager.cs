@@ -40,6 +40,13 @@ public class DemoUIManager : Singleton<DemoUIManager>
 
     [SerializeField] private TMP_Text effectsVolumeText;
     [SerializeField] private Slider effectsSlider;
+
+    [SerializeField] private TMP_Text handednessText;
+
+    [SerializeField] private TMP_Text pauseText;
+
+    private bool isPaused = false;
+
     private void Start()
     {
         float music = SettingsManager.Instance.MusicVolume;
@@ -50,6 +57,7 @@ public class DemoUIManager : Singleton<DemoUIManager>
 
         UpdateMusicText(music);
         UpdateEffectsText(effects);
+        UpdateHandednessText();
     }
 
     public void OnMusicSliderChange()
@@ -74,12 +82,39 @@ public class DemoUIManager : Singleton<DemoUIManager>
         effectsVolumeText.text = "Effects Volume: " + ToPercent(value) + " %";
     }
 
+    private void UpdatePauseText()
+    {
+        pauseText.text = isPaused ? "Resume" : "Pause";
+    }
+
     private static int ToPercent(float value) => (int)(Math.Round(value, 2) * 100);
+    public void OnHandednessClick()
+    {
+        SettingsManager.Instance.SetHandedness(!SettingsManager.Instance.IsRightHanded);
+        UpdateHandednessText();
+    }
+
+    private void UpdateHandednessText()
+    {
+        handednessText.text = "Dominant hand: " + (SettingsManager.Instance.IsRightHanded ? "Right" : "Left");
+    }
 
     public void OnRestartClick()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         PlayerPrefs.Save();
+    }
+
+    public void OnPauseClick()
+    {
+        isPaused = !isPaused;
+
+        if (isPaused)
+            Time.timeScale = 0f;
+        else
+            Time.timeScale = 1f;
+
+        UpdatePauseText();
     }
 
     public void OnQuitClick()
