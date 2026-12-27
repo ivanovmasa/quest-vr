@@ -39,19 +39,19 @@ public class AudioManager : PersistentSingleton<AudioManager>
     private void Start()
     {
         ApplyVolumes();
-        //SettingsManager.Instance.VolumeChanged += ApplyVolumes;
+        SettingsManager.Instance.VolumeChanged += ApplyVolumes;
     }
 
     private void ApplyVolumes()
     {
-        //ChangeMusicVolume(SettingsManager.Instance.MusicVolume);
-        //ChangeEffectsVolume(SettingsManager.Instance.EffectsVolume);
+        ChangeMusicVolume(SettingsManager.Instance.MusicVolume);
+        ChangeEffectsVolume(SettingsManager.Instance.EffectsVolume);
     }
 
     private void OnDestroy()
     {
-        //if (SettingsManager.Instance != null)
-        //    SettingsManager.Instance.VolumeChanged -= ApplyVolumes;
+        if (SettingsManager.Instance != null)
+            SettingsManager.Instance.VolumeChanged -= ApplyVolumes;
     }
 
     public void PlaySound(AudioClip audioClip)

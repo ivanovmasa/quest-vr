@@ -34,51 +34,61 @@ using UnityEngine.UI;
 
 public class DemoUIManager : Singleton<DemoUIManager>
 {
-    [SerializeField] private TMP_Text counterValue;
 
-    [SerializeField] private TMP_Text sliderText;
-    [SerializeField] private Slider slider;
+    [SerializeField] private TMP_Text musicVolumeText;
+    [SerializeField] private Slider musicSlider;
 
-    [SerializeField] private TMP_Text toggleText;
-    [SerializeField] private Toggle toggle;
-
-    private int counter = 0;
-
+    [SerializeField] private TMP_Text effectsVolumeText;
+    [SerializeField] private Slider effectsSlider;
     private void Start()
     {
-        counterValue.text = counter.ToString();
+        float music = SettingsManager.Instance.MusicVolume;
+        float effects = SettingsManager.Instance.EffectsVolume;
+
+        musicSlider.SetValueWithoutNotify(music);
+        effectsSlider.SetValueWithoutNotify(effects);
+
+        UpdateMusicText(music);
+        UpdateEffectsText(effects);
     }
 
-    public void OnCounterClick()
+    public void OnMusicSliderChange()
     {
-        counter++;
-        counterValue.text = counter.ToString();
+        SettingsManager.Instance.SetMusicVolume(musicSlider.value);
+        UpdateMusicText(musicSlider.value);
     }
 
-    public void OnSliderChange()
+    public void OnEffectsSliderChange()
     {
-        int sliderValue = (int)(Math.Round(slider.value, 2) * 100);
-        sliderText.text = "Demo Slider Value: " + sliderValue + " %";
+        SettingsManager.Instance.SetEffectsVolume(effectsSlider.value);
+        UpdateEffectsText(effectsSlider.value);
     }
 
-    public void OnToggleChange()
+    private void UpdateMusicText(float value)
     {
-        string toggleState = toggle.isOn ? "on" : "off";
-        Color textColor = toggle.isOn ? Color.green : Color.red;
-        toggleText.text = "Demo Toggle (" + toggleState + ")";
-        toggleText.color = textColor;
+        musicVolumeText.text = "Music Volume: " + ToPercent(value) + " %";
     }
+
+    private void UpdateEffectsText(float value)
+    {
+        effectsVolumeText.text = "Effects Volume: " + ToPercent(value) + " %";
+    }
+
+    private static int ToPercent(float value) => (int)(Math.Round(value, 2) * 100);
 
     public void OnRestartClick()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        PlayerPrefs.Save();
     }
 
     public void OnQuitClick()
     {
+        PlayerPrefs.Save();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #endif
         Application.Quit();
     }
+
 }
