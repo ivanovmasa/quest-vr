@@ -55,6 +55,7 @@ public class BodyAnchor : MonoBehaviour
     public void Calibrate()
     {
         EyeHeight = head.localPosition.y;
+        Debug.Log($"Calibrated eye height: {EyeHeight:F2} m");
         PlayerPrefs.SetFloat(EyeHeightKey, EyeHeight);
         PlayerPrefs.Save();
     }

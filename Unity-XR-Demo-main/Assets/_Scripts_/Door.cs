@@ -25,7 +25,9 @@ public class Door : MonoBehaviour
     [SerializeField] private float speedForFullHaptics = 90f;
 
     [Header("Audio")]
-    [SerializeField] private AudioSource creakAudio;   
+    [SerializeField] private AudioSource creakAudio;
+    [Tooltip("One of these is picked at random each time the door starts creaking.")]
+    [SerializeField] private AudioClip[] creakSounds;
 
     private readonly List<IXRSelectInteractor> holdingHands = new List<IXRSelectInteractor>();
 
@@ -33,6 +35,13 @@ public class Door : MonoBehaviour
     private float currentAngle;          
     private float angleAtGrab;
     private Vector3 handDirectionAtGrab;
+
+    [Tooltip("How long the door must stand still before the creak pauses.")]
+    [SerializeField] private float pauseDelay = 0.25f;
+
+    private float stillTime;
+    private bool creakPaused;
+    private bool creakStartedThisGrab;
 
     private void Awake()
     {
@@ -61,12 +70,40 @@ public class Door : MonoBehaviour
     {
         holdingHands.Add(args.interactorObject);
         StartNewPull();
+
+        if (holdingHands.Count == 1)
+            PrepareCreak();
     }
 
     private void OnReleased(SelectExitEventArgs args)
     {
         holdingHands.Remove(args.interactorObject);
         StartNewPull();
+
+        if (holdingHands.Count == 0)
+            StopCreak();
+    }
+
+    private void PrepareCreak()
+    {
+        if (creakAudio == null) return;
+
+        if (creakSounds != null && creakSounds.Length > 0)
+            creakAudio.clip = creakSounds[Random.Range(0, creakSounds.Length)];
+
+        if (SettingsManager.Instance != null)
+            creakAudio.volume = SettingsManager.Instance.EffectsVolume;
+
+        creakAudio.Stop();
+        creakPaused = false;
+        creakStartedThisGrab = false;
+        stillTime = 0f;
+    }
+
+    private void StopCreak()
+    {
+        if (creakAudio != null) creakAudio.Stop();
+        creakPaused = false;
     }
 
     private void StartNewPull()
@@ -80,7 +117,8 @@ public class Door : MonoBehaviour
         int requiredHands = requireTwoHands ? 2 : 1;
         if (holdingHands.Count < requiredHands)
         {
-            if (creakAudio != null && creakAudio.isPlaying) creakAudio.Stop();
+            if (holdingHands.Count < requiredHands)
+                return;
             return;
         }
 
@@ -130,7 +168,30 @@ public class Door : MonoBehaviour
         }
 
         if (creakAudio == null) return;
-        if (moving && !creakAudio.isPlaying) creakAudio.Play();
-        else if (!moving && creakAudio.isPlaying) creakAudio.Stop();
+
+        if (moving)
+        {
+            stillTime = 0f;
+
+            if (creakPaused)
+            {
+                creakAudio.UnPause();
+                creakPaused = false;
+            }
+            else if (!creakAudio.isPlaying && (creakAudio.loop || !creakStartedThisGrab))
+            {
+                creakAudio.Play();
+                creakStartedThisGrab = true;
+            }
+        }
+        else
+        {
+            stillTime += Time.deltaTime;
+            if (stillTime >= pauseDelay && creakAudio.isPlaying)
+            {
+                creakAudio.Pause();
+                creakPaused = true;
+            }
+        }
     }
 }

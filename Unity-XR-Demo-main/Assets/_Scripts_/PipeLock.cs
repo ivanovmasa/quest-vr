@@ -23,6 +23,20 @@ public class PipeLock : MonoBehaviour
     private XRGrabInteractable currentPipe;
     private InteractionLayerMask originalPipeLayers;
 
+    [Header("Correct Pipe")]
+    [Tooltip("The one pipe that belongs in this slot.")]
+    [SerializeField] private XRGrabInteractable correctPipe;
+    [Tooltip("Played on top of the lock sound when the correct pipe is locked here.")]
+    [SerializeField] private AudioClip correctPipeSound;
+    [Tooltip("Played instead of the lock sound when a wrong pipe is locked here.")]
+    [SerializeField] private AudioClip wrongPipeSound;
+
+    public bool HasCorrectPipe => currentPipe != null && currentPipe == correctPipe;
+
+    // Locked AND the right pipe: this is what counts as "connected".
+    public bool IsConnected => IsLocked && HasCorrectPipe;
+
+
     public bool IsLocked { get; private set; }
     public bool HasPipe => currentPipe != null;
 
@@ -75,8 +89,15 @@ public class PipeLock : MonoBehaviour
         currentPipe.interactionLayers = originalPipeLayers.value & ~handLayers.value;
         IsLocked = true;
 
-        PlaySound(lockSound);
-        onLocked?.Invoke();
+        if (HasCorrectPipe)
+        {
+            PlaySound(lockSound);
+            PlaySound(correctPipeSound);
+        }
+        else
+        {
+            PlaySound(wrongPipeSound);
+        }
     }
 
     private void Unlock()

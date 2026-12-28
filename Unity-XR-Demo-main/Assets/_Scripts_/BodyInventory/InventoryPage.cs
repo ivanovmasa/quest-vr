@@ -42,6 +42,7 @@ public class InventoryPage : MonoBehaviour
             if (rows[i].icon != null)
             {
                 rows[i].icon.sprite = info != null ? info.Icon : null;
+                rows[i].icon.preserveAspect = true;
                 rows[i].icon.enabled = rows[i].icon.sprite != null;
             }
         }

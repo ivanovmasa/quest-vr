@@ -53,6 +53,12 @@ namespace NavKeypad
         [SerializeField] private TMP_Text keypadDisplayText;
         [SerializeField] private AudioSource audioSource;
 
+        [Header("Pipes")]
+        [Tooltip("The pipe slots; a pipe counts as connected once it's locked with the wrench.")]
+        [SerializeField] private PipeLock[] pipeLocks;
+        [SerializeField] private string pipesMissingText = "Fix pipes";
+        [SerializeField] private Color screenPipesColor = new Color(1f, 0.85f, 0f);   // yellow
+
 
         private string currentInput;
         private bool displayingResult = false;
@@ -118,7 +124,7 @@ namespace NavKeypad
         {
             if (int.TryParse(currentInput, out var currentKombo))
             {
-                bool granted = currentKombo == keypadCombo && AllCellsInPlace();
+                bool granted = currentKombo == keypadCombo && AllCellsInPlace() && AllPipesConnected();
                 if (!displayingResult)
                 {
                     StartCoroutine(DisplayResultRoutine(granted));
@@ -139,6 +145,8 @@ namespace NavKeypad
 
             if (!AllCellsInPlace())
                 EmptyBox();
+            else if (!AllPipesConnected())
+                PipesNotConnected();
             else if (granted) AccessGranted();
             else AccessDenied();
 
@@ -180,6 +188,23 @@ namespace NavKeypad
             onAccessGranted?.Invoke();
             panelMesh.material.SetVector("_EmissionColor", screenGrantedColor * screenIntensity);
             audioSource.PlayOneShot(accessGrantedSfx);
+        }
+
+        private bool AllPipesConnected()
+        {
+            foreach (var pipeLock in pipeLocks)
+            {
+                if (pipeLock == null || !pipeLock.IsConnected) return false;
+            }
+            return true;
+        }
+
+        private void PipesNotConnected()
+        {
+            keypadDisplayText.text = pipesMissingText;
+            onAccessDenied?.Invoke();
+            panelMesh.material.SetVector("_EmissionColor", screenPipesColor * screenIntensity);
+            audioSource.PlayOneShot(accessDeniedSfx);
         }
 
     }

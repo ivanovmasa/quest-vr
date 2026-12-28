@@ -74,7 +74,7 @@ public class TaskPage : MonoBehaviour
 
         int pipes = 0;
         foreach (var pipeLock in pipeLocks)
-            if (pipeLock.IsLocked) pipes++;
+            if (pipeLock.IsConnected) pipes++;
 
         SetTask(batteriesText, $"Collect batteries {cells}/{cellSlots.Length}", cells >= cellSlots.Length);
         SetTask(pipesText, $"Connect the pipes {pipes}/{pipeLocks.Length}", pipes >= pipeLocks.Length);

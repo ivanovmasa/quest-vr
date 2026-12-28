@@ -50,6 +50,11 @@ Music and sound effects:
 
 * Item Sparkle by Mr.\_Fritz\_ -- https://freesound.org/s/545238/ -- License: Creative Commons 0
 * Button Push by earth\_cord -- https://freesound.org/s/635915/ -- License: Creative Commons 0
+* drop thunk.wav by Reitanna -- https://freesound.org/s/323721/ -- License: Creative Commons 0
+* thunk.wav by Reitanna -- https://freesound.org/s/323725/ -- License: Creative Commons 0
+* Metal Clank 4 by JustInvoke -- https://freesound.org/s/446128/ -- License: Attribution 4.0
+* High Clank.aif by R\_mac -- https://freesound.org/s/241156/ -- License: Creative Commons 0
+* Wrong by Raclure -- https://freesound.org/s/483598/ -- License: Creative Commons 0
 
 
 
